@@ -1,0 +1,24 @@
+<?php
+require_once 'config.php';
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') jsonResponse(false, 'Invalid method.');
+$user = requireApplicant();
+$applicant_id = $user['id'];
+$app_id = (int)($_POST['application_id'] ?? 0);
+$method = trim($_POST['method']          ?? '');
+$txn_id = trim($_POST['transaction_id']  ?? '');
+$amount = (float)($_POST['amount']       ?? 0);
+if (!$app_id || !$method || !$txn_id) jsonResponse(false, 'All payment fields are required.');
+if (!in_array($method, ['bkash','nagad'])) jsonResponse(false, 'Invalid payment method.');
+$db = getDB();
+$appCheck = $db->prepare("SELECT id FROM applications WHERE id=? AND applicant_id=?");
+$appCheck->execute([$app_id, $applicant_id]);
+if (!$appCheck->fetch()) jsonResponse(false, 'Invalid application.');
+$dup = $db->prepare("SELECT id FROM payments WHERE application_id=?");
+$dup->execute([$app_id]);
+if ($dup->fetch()) jsonResponse(false, 'Payment already submitted.');
+$dupTxn = $db->prepare("SELECT id FROM payments WHERE transaction_id=?");
+$dupTxn->execute([$txn_id]);
+if ($dupTxn->fetch()) jsonResponse(false, 'This transaction ID already used.');
+$stmt = $db->prepare("INSERT INTO payments (application_id, applicant_id, amount, method, transaction_id, status) VALUES (?,?,?,?,?,'pending')");
+$stmt->execute([$app_id, $applicant_id, $amount, $method, $txn_id]);
+jsonResponse(true, 'Payment submitted! Awaiting admin verification.');

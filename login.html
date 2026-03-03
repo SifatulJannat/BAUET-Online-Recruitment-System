@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - BAUET e-Recruitment</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.23/dist/full.min.css" rel="stylesheet" />
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .playfair { font-family: 'Playfair Display', serif; }
+        .hero-side { background: linear-gradient(160deg, #0f2d0a 0%, #246b07 100%); }
+        .input-focus:focus { border-color: #246b07; box-shadow: 0 0 0 3px rgba(36,107,7,0.15); }
+        .tab-active { background: #246b07; color: white; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+
+<!-- Navbar -->
+<nav class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="navbar bg-white min-h-[72px]">
+            <div class="navbar-start">
+                <div class="flex items-center gap-3">
+                    <img class="h-14 w-auto" src="/image/BAUET Logo.jpeg" alt="" onerror="this.style.display='none'">
+                    <div class="playfair text-[#246b07] font-bold leading-tight">
+                        <p class="text-base">Bangladesh Army University</p>
+                        <p class="text-sm font-semibold text-gray-500">of Engineering & Technology</p>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-end gap-3">
+                <a href="index.html" class="btn btn-ghost btn-sm">Home</a>
+                <a href="signup.html" class="btn bg-[#246b07] text-white btn-sm px-5">Sign Up</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Main -->
+<div class="min-h-[calc(100vh-72px)] flex">
+
+    <!-- Left: Info Panel -->
+    <div class="hero-side hidden lg:flex flex-col justify-center px-14 w-[42%] text-white">
+        <h1 class="playfair text-4xl font-bold mb-5 leading-tight">Welcome<br>Back to<br><span class="text-yellow-300">BAUET</span></h1>
+        <p class="text-green-200 text-sm leading-relaxed mb-8">Login to check your application status, download your applicant copy, and get your admit card.</p>
+
+        <div class="space-y-3 text-sm">
+            <div class="flex items-center gap-3 bg-white/10 rounded-xl px-4 py-3">
+                <span class="text-xl">✅</span>
+                <p class="text-green-100">Check application & payment status</p>
+            </div>
+            <div class="flex items-center gap-3 bg-white/10 rounded-xl px-4 py-3">
+                <span class="text-xl">📄</span>
+                <p class="text-green-100">Download applicant copy PDF</p>
+            </div>
+            <div class="flex items-center gap-3 bg-white/10 rounded-xl px-4 py-3">
+                <span class="text-xl">🎫</span>
+                <p class="text-green-100">Download admit card (if shortlisted)</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Right: Form -->
+    <div class="flex-1 flex items-center justify-center px-6 py-10">
+        <div class="w-full max-w-md">
+            <h2 class="playfair text-3xl font-bold text-gray-800 mb-1">Login</h2>
+            <p class="text-gray-500 text-sm mb-6">Don't have an account? <a href="signup.html" class="text-[#246b07] font-semibold hover:underline">Sign up here</a></p>
+
+            <!-- Role Tabs -->
+            <div class="flex gap-2 mb-6 bg-gray-100 p-1 rounded-xl">
+                <button id="tabApplicant" onclick="setRole('applicant')" class="flex-1 btn btn-sm tab-active rounded-lg border-none text-sm">
+                    👤 Applicant
+                </button>
+                <button id="tabAdmin" onclick="setRole('admin')" class="flex-1 btn btn-sm bg-transparent text-gray-600 rounded-lg border-none hover:bg-white text-sm">
+                    🔐 Admin
+                </button>
+            </div>
+
+            <!-- Alert -->
+            <div id="alertBox" class="hidden alert mb-5 text-sm py-3"></div>
+
+            <div class="card bg-white shadow-lg border border-gray-100">
+                <div class="card-body p-8">
+                    <div class="form-control mb-4">
+                        <label class="label pb-1"><span class="label-text font-semibold text-gray-700">Email Address</span></label>
+                        <input id="email" type="email" placeholder="your@email.com" class="input input-bordered input-focus w-full" required>
+                    </div>
+
+                    <div class="form-control mb-6">
+                        <label class="label pb-1">
+                            <span class="label-text font-semibold text-gray-700" id="pinLabel">4-Digit PIN</span>
+                        </label>
+                        <input id="pin" type="password" placeholder="●●●●" maxlength="4" class="input input-bordered input-focus w-full tracking-widest text-center text-xl" required>
+                        <label class="label pt-1">
+                            <span id="pinHint" class="label-text-alt text-gray-400">Use the 4-digit PIN you set during signup</span>
+                        </label>
+                    </div>
+
+                    <button id="loginBtn" onclick="handleLogin()" class="btn bg-[#246b07] text-white w-full text-base hover:bg-green-800">
+                        Login
+                    </button>
+                </div>
+            </div>
+
+            <p class="text-center text-xs text-gray-400 mt-4">
+                Forgot your PIN? Contact <a href="mailto:recruitment@bauet.ac.bd" class="text-[#246b07]">recruitment@bauet.ac.bd</a>
+            </p>
+        </div>
+    </div>
+</div>
+
+<script>
+let currentRole = 'applicant';
+
+function setRole(role) {
+    currentRole = role;
+    const tabA = document.getElementById('tabApplicant');
+    const tabB = document.getElementById('tabAdmin');
+    const pinLabel = document.getElementById('pinLabel');
+    const pinHint  = document.getElementById('pinHint');
+
+    if (role === 'admin') {
+        tabB.className = 'flex-1 btn btn-sm tab-active rounded-lg border-none text-sm';
+        tabA.className = 'flex-1 btn btn-sm bg-transparent text-gray-600 rounded-lg border-none hover:bg-white text-sm';
+        pinLabel.textContent = 'Admin Password';
+        pinHint.textContent  = 'Enter your admin password';
+        document.getElementById('pin').maxLength = 50;
+        document.getElementById('pin').placeholder = 'Password';
+    } else {
+        tabA.className = 'flex-1 btn btn-sm tab-active rounded-lg border-none text-sm';
+        tabB.className = 'flex-1 btn btn-sm bg-transparent text-gray-600 rounded-lg border-none hover:bg-white text-sm';
+        pinLabel.textContent = '4-Digit PIN';
+        pinHint.textContent  = 'Use the 4-digit PIN you set during signup';
+        document.getElementById('pin').maxLength = 4;
+        document.getElementById('pin').placeholder = '●●●●';
+    }
+}
+
+async function handleLogin() {
+    const email = document.getElementById('email').value.trim();
+    const pin   = document.getElementById('pin').value.trim();
+    const btn   = document.getElementById('loginBtn');
+
+    if (!email || !pin) {
+        showAlert('error', 'Please fill in all fields.');
+        return;
+    }
+    if (currentRole === 'applicant' && !/^\d{4}$/.test(pin)) {
+        showAlert('error', 'PIN must be exactly 4 digits.');
+        return;
+    }
+
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading loading-spinner loading-sm"></span> Logging in...';
+
+    try {
+        const formData = new FormData();
+        formData.append('email', email);
+        formData.append('pin', pin);
+        formData.append('role', currentRole);
+
+        const res  = await fetch('api/login.php', { credentials: 'include', method: 'POST', body: formData, credentials: 'include' });
+        const data = await res.json();
+
+        if (data.success) {
+            showAlert('success', data.message);
+            setTimeout(() => {
+                // data.redirect is just filename e.g. 'admin_dashboard.html'
+                // Use location.assign with same-folder relative path
+                window.location.assign(data.redirect);
+            }, 800);
+        } else {
+            showAlert('error', data.message);
+            btn.disabled = false;
+            btn.innerHTML = 'Login';
+        }
+    } catch (err) {
+        showAlert('error', 'Server error. Please try again.');
+        btn.disabled = false;
+        btn.innerHTML = 'Login';
+    }
+}
+
+function showAlert(type, message) {
+    const box = document.getElementById('alertBox');
+    box.className = `alert mb-5 text-sm py-3 ${type === 'success' ? 'alert-success' : 'alert-error'}`;
+    box.textContent = message;
+    box.classList.remove('hidden');
+}
+
+document.addEventListener('keydown', e => { if (e.key === 'Enter') handleLogin(); });
+</script>
+
+</body>
+</html>

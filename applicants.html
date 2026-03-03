@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Welcome to BAUET e-Recruitment</title>
+
+     <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.23/dist/full.min.css" rel="stylesheet" type="text/css" />
+<script src="https://cdn.tailwindcss.com"></script>
+ 
+<script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+</head>
+<body> 
+    <div class="mx-16">
+        <header>
+        <!-- ================= NAVBAR ================= -->
+    <div class="mx-16">
+      <div class="navbar bg-base-100 shadow-sm">
+        <div class="navbar-start">
+          <img class="size-28" src="/image/BAUET Logo.jpeg" alt="" />
+          <div class="font-serif text-[#246b07] font-bold text-xl">
+            <h2>Bangladesh Army University</h2>
+            <h2>of Engineering & Technology</h2>
+          </div>
+        </div>
+
+        <div class="navbar-center hidden lg:flex">
+          <ul class="menu menu-horizontal px-1">
+            <li><a>Dashboard</a></li>
+            <li><a>Job Posts</a></li>
+            <li><a>Applicants</a></li>
+            <li><a>Admit Cards</a></li>
+          </ul>
+        </div>
+
+        <div class="navbar-end">
+          <div class="mr-16">
+            <p class="font-serif font-bold text-green-700">Admin Panel</p>
+          </div>
+          <a class="btn bg-[#246b07] text-white w-24">Logout</a>
+        </div>
+      </div>
+    </div>
+
+</header>
+
+
+    
+        <div class=" bg-orange-50 " >
+       
+
+           <div class="bg-orange-50 p-10">
+      <h1 class="text-3xl font-serif text-[#246b07] font-bold ml-64 mb-6">
+        Applicants Management
+      </h1>
+
+      <div class="ml-64 mr-10">
+        <!-- Search + Filter -->
+        <div class="flex justify-between mb-4">
+          <input
+            type="text"
+            placeholder="Search applicant..."
+            class="input input-bordered w-80"
+          />
+
+          <select class="select select-bordered">
+            <option>All Jobs</option>
+            <option>Lecturer CSE</option>
+            <option>Lab Assistant</option>
+          </select>
+        </div>
+
+        <!-- Applicants Table -->
+        <div class="overflow-x-auto">
+          <h1 class="text-3xl font-serif text-[#246b07] font-bold ml-64 mb-6">
+Applicants
+</h1>
+
+<table class="table bg-base-100 shadow-xl border">
+<thead>
+<tr>
+<th>Select</th>
+<th>Name</th>
+<th>Email</th>
+<th>Post</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody>
+<tr>
+<td><input type="checkbox" class="checkbox applicant-check"></td>
+<td>Rahim Uddin</td>
+<td>rahim@email.com</td>
+<td>Lecturer CSE</td>
+<td><button class="btn btn-success btn-sm">Shortlist</button></td>
+</tr>
+</tbody>
+</table>
+
+<a href="shortlisted.html" class="btn bg-[#246b07] text-white mt-4">
+View Shortlisted Applicants
+</a>
+
+
+      </div>
+    </div>
+    
+    </div>
+  </div>
+ </body>
+
+
+    </div> 
+         <!-- footer section --> 
+         <div class="m-12 ">
+                   
+  <footer class="footer text-base-content p-10 bg-sky-900  text-white">
+    <nav>
+      
+     <div class="justify-center ml-24">
+        <h6 class="footer-title justify-center text-zinc-100 ml-32">About BAUET</h6>
+       <p class=" flex justify-center">
+        Bangladesh Army University of Engineering & Technology (BAUET), <br> a premier educational institution under the Bangladesh Army, <br>embarked on its journey in 2015 in Qadirabad, Natore, <br> to contribute to the nation by providing high-quality <br>higher education in engineering, technology and sciences.
+     </p>
+     </div>
+    </nav>
+    <nav>
+      <h6 class="footer-title">featured links</h6>
+      <a href="about.html" class="link link-hover">About us</a>
+      <a class="link link-hover">Contact</a>
+      <a href="beinstructor.html" class="link link-hover">Jobs</a>
+     
+    </nav>
+    <nav>
+      <h6 class="footer-title">Contact us </h6>
+      <a class="link link-hover">Terms of use</a>
+      <a class="link link-hover">Privacy policy</a>
+    
+    </nav>
+    
+
+  
+  </footer>
+
+  <div class="container footer bg-base-200 text-base-content   p-10 bg-sky-900 text-white max-w-full  ">
+    <div class="copyright">
+        <div class="row">
+            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+                &copy; <a class="border-bottom" href="index.html">Sifatul_Jannat</a>, All copyight Reserved.
+
+            </div>
+        </div>
+    </div>
+</div>
+
+         </div>
+ 
+  <!-- Footer End -->
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Login to BAUET e-Recruitment</title>
+
+    <link
+      href="https://cdn.jsdelivr.net/npm/daisyui@4.12.23/dist/full.min.css"
+      rel="stylesheet"
+      type="text/css"
+    />
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <script src="https://unpkg.com/@tailwindcss/browser@4"></script>
+  </head>
+
+  <body>
+    <div class="mx-16">
+      <div>
+        <!-- navbar start -->
+        <div class="navbar bg-base-100 shadow-sm">
+          <div class="navbar-start">
+            <div class="dropdown">
+              <div tabindex="0" role="button" class="btn btn-ghost lg:hidden">
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  class="h-5 w-5"
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                >
+                  <path
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="2"
+                    d="M4 6h16M4 12h8m-8 6h16"
+                  />
+                </svg>
+              </div>
+              <ul
+                tabindex="-1"
+                class="menu menu-sm dropdown-content bg-base-100 rounded-box z-1 mt-3 w-52 p-2 shadow"
+              >
+                <li><a>Home</a></li>
+                <li>
+                  <a>Available Jobs</a>
+                  <ul class="p-2">
+                    <li><a>Submenu 1</a></li>
+                    <li><a>Submenu 2</a></li>
+                  </ul>
+                </li>
+                <li><a>Applicant Copy</a></li>
+                <li><a>Payment</a></li>
+                <li><a>Admit Card</a></li>
+                <li><a>Contact</a></li>
+              </ul>
+            </div>
+            <img class="size-28" src="/image/BAUET Logo.jpeg" alt="" />
+            <div
+              class="font-serif text-[#246b07] font-bold text-xl text-<28px>/[<32px>]"
+            >
+              <h2>Bangladesh Army University</h2>
+              <h2>of Engineering & Technology</h2>
+            </div>
+          </div>
+          <div class="navbar-center hidden lg:flex">
+            <ul class="menu menu-horizontal px-1">
+              <li><a>Home</a></li>
+              <li>
+                <details>
+                  <summary>Available Jobs</summary>
+                  <ul class="p-2">
+                    <li><a>Submenu 1</a></li>
+                    <li><a>Submenu 2</a></li>
+                  </ul>
+                </details>
+              </li>
+              <li><a>Applicant Copy</a></li>
+              <li><a>Payment</a></li>
+              <li><a>Admit Card</a></li>
+              <li><a>Contact</a></li>
+            </ul>
+          </div>
+          <div class="navbar-end">
+            <div class="mr-16 text-end col-sm-7 footer-social">
+              <p class="font-serif font-bold text-end text-green-700">
+                BAUET Online Recruitment
+              </p>
+            </div>
+            <a href="login.html" class="btn bg-[#246b07] text-white w-24"
+              >Login</a
+            >
+          </div>
+        </div>
+      </div>
+
+      <section>
+        <h1 class="text-3xl font-serif text-[#246b07] font-bold ml-64 mb-6">
+          Shortlisted Applicants
+        </h1>
+
+        <table class="table bg-base-100 shadow-xl border">
+          <thead>
+            <tr>
+              <th>Select</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Post</th>
+            </tr>
+          </thead>
+
+          <tbody id="shortlistTable">
+            <tr>
+              <td><input type="checkbox" class="checkbox admit-check" /></td>
+              <td>Karim Hasan</td>
+              <td>karim@email.com</td>
+              <td>Lecturer CSE</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <button class="btn btn-primary mt-6" onclick="generateAdmitCards()">
+          Generate Admit Card PDF
+        </button>
+      </section>
+    </div>
+    <!-- footer section -->
+    <div class="m-12">
+      <footer class="footer text-base-content p-10 bg-sky-900 text-white">
+        <nav>
+          <div class="justify-center ml-24">
+            <h6 class="footer-title justify-center text-zinc-100 ml-32">
+              About BAUET
+            </h6>
+            <p class="flex justify-center">
+              Bangladesh Army University of Engineering & Technology (BAUET),
+              <br />
+              a premier educational institution under the Bangladesh Army,
+              <br />embarked on its journey in 2015 in Qadirabad, Natore, <br />
+              to contribute to the nation by providing high-quality <br />higher
+              education in engineering, technology and sciences.
+            </p>
+          </div>
+        </nav>
+        <nav>
+          <h6 class="footer-title">featured links</h6>
+          <a href="about.html" class="link link-hover">About us</a>
+          <a class="link link-hover">Contact</a>
+          <a href="beinstructor.html" class="link link-hover">Jobs</a>
+        </nav>
+        <nav>
+          <h6 class="footer-title">Contact us</h6>
+          <a class="link link-hover">Terms of use</a>
+          <a class="link link-hover">Privacy policy</a>
+        </nav>
+      </footer>
+
+      <div
+        class="container footer bg-base-200 text-base-content p-10 bg-sky-900 text-white max-w-full"
+      >
+        <div class="copyright">
+          <div class="row">
+            <div class="col-md-6 text-center text-md-start mb-3 mb-md-0">
+              &copy;
+              <a class="border-bottom" href="index.html">Sifatul_Jannat</a>, All
+              copyight Reserved.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer End -->
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+    <script>
+      function generateAdmitCards() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        const rows = document.querySelectorAll(".admit-check");
+
+        let y = 20;
+        let selected = 0;
+
+        rows.forEach((checkbox, index) => {
+          if (checkbox.checked) {
+            const row = checkbox.closest("tr");
+            const name = row.children[1].innerText;
+            const email = row.children[2].innerText;
+            const post = row.children[3].innerText;
+
+            doc.setFontSize(16);
+            doc.text("BAUET Recruitment Admit Card", 20, y);
+            y += 10;
+
+            doc.setFontSize(12);
+            doc.text("Name: " + name, 20, y);
+            y += 8;
+            doc.text("Email: " + email, 20, y);
+            y += 8;
+            doc.text("Post: " + post, 20, y);
+            y += 15;
+
+            selected++;
+          }
+        });
+
+        if (selected === 0) {
+          alert("Please select at least one applicant");
+          return;
+        }
+
+        doc.save("Admit_Cards.pdf");
+      }
+    </script>
+  </body>
+</html>

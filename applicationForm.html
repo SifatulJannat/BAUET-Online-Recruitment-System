@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Application Form - BAUET e-Recruitment</title>
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.23/dist/full.min.css" rel="stylesheet"/>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .playfair { font-family: 'Playfair Display', serif; }
+        .section-card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 28px; margin-bottom: 24px; }
+        .section-title { font-family: 'Playfair Display', serif; color: #246b07; font-weight: 700; font-size: 1.1rem; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #e8f5e2; }
+        .step-bar { display: flex; gap: 0; margin-bottom: 32px; }
+        .step { flex: 1; text-align: center; padding: 10px 4px; font-size: 12px; font-weight: 600; color: #9ca3af; border-bottom: 3px solid #e5e7eb; }
+        .step.active { color: #246b07; border-bottom-color: #246b07; }
+        .step.done { color: #246b07; border-bottom-color: #86efac; }
+    </style>
+</head>
+<body class="bg-gray-50">
+
+<!-- Navbar -->
+<nav class="bg-white shadow-sm sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-6">
+        <div class="navbar bg-white min-h-[72px]">
+            <div class="navbar-start">
+                <div class="flex items-center gap-3">
+                    <img class="h-14 w-auto" src="/image/BAUET Logo.jpeg" alt="" onerror="this.style.display='none'">
+                    <div class="playfair text-[#246b07] font-bold leading-tight">
+                        <p class="text-base">Bangladesh Army University</p>
+                        <p class="text-sm font-semibold text-gray-500">of Engineering & Technology</p>
+                    </div>
+                </div>
+            </div>
+            <div class="navbar-end gap-3">
+                <a href="applicant_dashboard.html" class="btn btn-ghost btn-sm">← Dashboard</a>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="max-w-4xl mx-auto px-4 py-8">
+
+    <!-- Step bar -->
+    <div class="step-bar">
+        <div class="step active" id="step1">① Basic Info</div>
+        <div class="step" id="step2">② Address</div>
+        <div class="step" id="step3">③ Education</div>
+        <div class="step" id="step4">④ Photo & Sign</div>
+        <div class="step" id="step5">⑤ Payment</div>
+    </div>
+
+    <!-- Job Info Banner -->
+    <div id="jobBanner" class="bg-green-50 border border-green-200 rounded-xl p-4 mb-6 flex justify-between items-center">
+        <div>
+            <p class="text-xs text-gray-500 mb-1">Applying for:</p>
+            <p class="font-bold text-gray-800" id="jobTitleDisplay">Loading...</p>
+        </div>
+        <span id="jobFeeDisplay" class="badge bg-[#246b07] text-white px-4 py-2 text-sm"></span>
+    </div>
+
+    <div id="alertBox" class="hidden alert mb-5 text-sm py-3"></div>
+
+    <!-- ========== STEP 1: BASIC INFO ========== -->
+    <div id="formStep1">
+        <div class="section-card">
+            <p class="section-title">Personal Information</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="form-control md:col-span-2">
+                    <label class="label pb-1"><span class="label-text font-semibold">Applicant's Full Name *</span></label>
+                    <input id="f_name" type="text" placeholder="As per NID" class="input input-bordered w-full">
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Father's Name *</span></label>
+                    <input id="f_father" type="text" placeholder="Father's full name" class="input input-bordered w-full">
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Mother's Name *</span></label>
+                    <input id="f_mother" type="text" placeholder="Mother's full name" class="input input-bordered w-full">
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Date of Birth *</span></label>
+                    <input id="f_dob" type="date" class="input input-bordered w-full">
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Gender *</span></label>
+                    <select id="f_gender" class="select select-bordered w-full">
+                        <option value="">Select</option>
+                        <option>Male</option><option>Female</option><option>Other</option>
+                    </select>
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Nationality *</span></label>
+                    <input id="f_nationality" type="text" value="Bangladeshi" class="input input-bordered w-full">
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Religion</span></label>
+                    <select id="f_religion" class="select select-bordered w-full">
+                        <option value="">Select</option>
+                        <option>Islam</option><option>Hinduism</option><option>Christianity</option><option>Buddhism</option><option>Other</option>
+                    </select>
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Marital Status</span></label>
+                    <select id="f_marital" class="select select-bordered w-full">
+                        <option value="">Select</option>
+                        <option>Single</option><option>Married</option><option>Divorced</option><option>Widowed</option>
+                    </select>
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">National ID No.</span></label>
+                    <input id="f_nid" type="text" placeholder="17-digit NID" class="input input-bordered w-full">
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Birth Registration No.</span></label>
+                    <input id="f_birth_reg" type="text" placeholder="Birth registration number" class="input input-bordered w-full">
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Passport No. (if any)</span></label>
+                    <input id="f_passport" type="text" placeholder="Passport number" class="input input-bordered w-full">
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Phone Number *</span></label>
+                    <input id="f_phone" type="tel" placeholder="01XXXXXXXXX" class="input input-bordered w-full">
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Email Address *</span></label>
+                    <input id="f_email" type="email" placeholder="your@email.com" class="input input-bordered w-full">
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Department/Post Applied *</span></label>
+                    <input id="f_dept" type="text" placeholder="e.g. CSE" class="input input-bordered w-full">
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-end">
+            <button onclick="goStep(2)" class="btn bg-[#246b07] text-white px-10">Next →</button>
+        </div>
+    </div>
+
+    <!-- ========== STEP 2: ADDRESS ========== -->
+    <div id="formStep2" class="hidden">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Present Address -->
+            <div class="section-card">
+                <p class="section-title">Present Address</p>
+                <div class="space-y-3">
+                    <div class="form-control">
+                        <label class="label pb-1"><span class="label-text font-semibold">Village / Road / House / Flat</span></label>
+                        <input id="pre_village" type="text" class="input input-bordered w-full">
+                    </div>
+                    <div class="form-control">
+                        <label class="label pb-1"><span class="label-text font-semibold">District</span></label>
+                        <input id="pre_district" type="text" class="input input-bordered w-full">
+                    </div>
+                    <div class="form-control">
+                        <label class="label pb-1"><span class="label-text font-semibold">Upazilla / P.S.</span></label>
+                        <input id="pre_upazilla" type="text" class="input input-bordered w-full">
+                    </div>
+                    <div class="form-control">
+                        <label class="label pb-1"><span class="label-text font-semibold">Post Code</span></label>
+                        <input id="pre_postcode" type="text" class="input input-bordered w-full">
+                    </div>
+                </div>
+            </div>
+            <!-- Permanent Address -->
+            <div class="section-card">
+                <p class="section-title">Permanent Address</p>
+                <div class="flex items-center gap-2 mb-3">
+                    <input type="checkbox" id="sameAddress" class="checkbox checkbox-sm checkbox-success" onchange="copyAddress()">
+                    <label for="sameAddress" class="text-sm text-gray-600 cursor-pointer">Same as present address</label>
+                </div>
+                <div class="space-y-3">
+                    <div class="form-control">
+                        <label class="label pb-1"><span class="label-text font-semibold">Village / Road / House / Flat</span></label>
+                        <input id="per_village" type="text" class="input input-bordered w-full">
+                    </div>
+                    <div class="form-control">
+                        <label class="label pb-1"><span class="label-text font-semibold">District</span></label>
+                        <input id="per_district" type="text" class="input input-bordered w-full">
+                    </div>
+                    <div class="form-control">
+                        <label class="label pb-1"><span class="label-text font-semibold">Upazilla / P.S.</span></label>
+                        <input id="per_upazilla" type="text" class="input input-bordered w-full">
+                    </div>
+                    <div class="form-control">
+                        <label class="label pb-1"><span class="label-text font-semibold">Post Code</span></label>
+                        <input id="per_postcode" type="text" class="input input-bordered w-full">
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="flex justify-between mt-2">
+            <button onclick="goStep(1)" class="btn btn-outline px-10">← Back</button>
+            <button onclick="goStep(3)" class="btn bg-[#246b07] text-white px-10">Next →</button>
+        </div>
+    </div>
+
+    <!-- ========== STEP 3: EDUCATION ========== -->
+    <div id="formStep3" class="hidden">
+
+        <!-- SSC -->
+        <div class="section-card">
+            <p class="section-title">SSC / Equivalent Level</p>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Examination</span></label><input id="ssc_exam" type="text" placeholder="SSC / Dakhil" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Roll</span></label><input id="ssc_roll" type="text" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Group</span></label><input id="ssc_group" type="text" placeholder="Science/Arts/Commerce" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Board</span></label><input id="ssc_board" type="text" placeholder="Dhaka / Rajshahi..." class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Result / GPA</span></label><input id="ssc_result" type="text" placeholder="GPA 5.00" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Passing Year</span></label><input id="ssc_year" type="number" placeholder="2015" class="input input-bordered w-full"></div>
+            </div>
+        </div>
+
+        <!-- HSC -->
+        <div class="section-card">
+            <p class="section-title">HSC / Equivalent Level</p>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Examination</span></label><input id="hsc_exam" type="text" placeholder="HSC / Alim" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Roll</span></label><input id="hsc_roll" type="text" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Group</span></label><input id="hsc_group" type="text" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Board</span></label><input id="hsc_board" type="text" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Result / GPA</span></label><input id="hsc_result" type="text" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Passing Year</span></label><input id="hsc_year" type="number" class="input input-bordered w-full"></div>
+            </div>
+        </div>
+
+        <!-- Graduation -->
+        <div class="section-card">
+            <p class="section-title">Graduation / Equivalent Level</p>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="form-control md:col-span-2"><label class="label pb-1"><span class="label-text font-semibold">Examination / Degree</span></label><input id="grad_exam" type="text" placeholder="B.Sc. / B.A. / B.Com" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Subject</span></label><input id="grad_subject" type="text" class="input input-bordered w-full"></div>
+                <div class="form-control md:col-span-2"><label class="label pb-1"><span class="label-text font-semibold">University</span></label><input id="grad_uni" type="text" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Result / CGPA</span></label><input id="grad_result" type="text" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Passing Year</span></label><input id="grad_year" type="number" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Duration</span></label><input id="grad_duration" type="text" placeholder="4 years" class="input input-bordered w-full"></div>
+            </div>
+        </div>
+
+        <!-- Masters -->
+        <div class="section-card">
+            <p class="section-title">Master's / Equivalent Level <span class="text-gray-400 text-sm font-normal">(if applicable)</span></p>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="form-control md:col-span-2"><label class="label pb-1"><span class="label-text font-semibold">Examination / Degree</span></label><input id="msc_exam" type="text" placeholder="M.Sc. / M.A. / MBA" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Subject</span></label><input id="msc_subject" type="text" class="input input-bordered w-full"></div>
+                <div class="form-control md:col-span-2"><label class="label pb-1"><span class="label-text font-semibold">University</span></label><input id="msc_uni" type="text" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Result / CGPA</span></label><input id="msc_result" type="text" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Passing Year</span></label><input id="msc_year" type="number" class="input input-bordered w-full"></div>
+                <div class="form-control"><label class="label pb-1"><span class="label-text font-semibold">Duration</span></label><input id="msc_duration" type="text" placeholder="2 years" class="input input-bordered w-full"></div>
+            </div>
+        </div>
+
+        <!-- Declaration -->
+        <div class="section-card">
+            <label class="flex items-start gap-3 cursor-pointer">
+                <input type="checkbox" id="declaration" class="checkbox checkbox-success mt-1">
+                <span class="text-sm text-gray-700">I declare that the information provided above is correct, true and complete to the best of my knowledge and belief.</span>
+            </label>
+        </div>
+
+        <div class="flex justify-between">
+            <button onclick="goStep(2)" class="btn btn-outline px-10">← Back</button>
+            <button onclick="submitFullForm()" class="btn bg-[#246b07] text-white px-10">Save & Continue →</button>
+        </div>
+    </div>
+
+    <!-- ========== STEP 4: PHOTO & SIGN ========== -->
+    <div id="formStep4" class="hidden">
+        <div class="section-card max-w-lg mx-auto">
+            <p class="section-title">Upload Photo & Signature</p>
+            <p class="text-gray-500 text-sm mb-5">JPG or PNG only. Max 2MB each.</p>
+            <div id="uploadAlert" class="hidden alert mb-4 text-sm py-3"></div>
+
+            <div class="space-y-5">
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">📸 Passport Size Photo *</span></label>
+                    <div class="border-2 border-dashed border-green-300 rounded-xl p-4 text-center">
+                        <img id="photoPreview" class="hidden w-28 h-28 rounded-lg object-cover mx-auto mb-3">
+                        <input type="file" id="photoFile" accept="image/jpeg,image/png" class="file-input file-input-bordered w-full file-input-sm" onchange="previewImg(this,'photoPreview')">
+                        <p class="text-xs text-gray-400 mt-2">Recommended: 300×300px, white background</p>
+                    </div>
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">✍️ Signature *</span></label>
+                    <div class="border-2 border-dashed border-green-300 rounded-xl p-4 text-center">
+                        <img id="signPreview" class="hidden h-16 mx-auto mb-3 object-contain">
+                        <input type="file" id="signFile" accept="image/jpeg,image/png" class="file-input file-input-bordered w-full file-input-sm" onchange="previewImg(this,'signPreview')">
+                        <p class="text-xs text-gray-400 mt-2">Signature on white paper, scanned or photographed</p>
+                    </div>
+                </div>
+                <button onclick="uploadAndContinue()" class="btn bg-[#246b07] text-white w-full">Upload & Continue →</button>
+            </div>
+        </div>
+        <div class="flex justify-start mt-2">
+            <button onclick="goStep(3)" class="btn btn-outline px-10">← Back</button>
+        </div>
+    </div>
+
+    <!-- ========== STEP 5: PAYMENT ========== -->
+    <div id="formStep5" class="hidden">
+        <div class="section-card max-w-lg mx-auto">
+            <p class="section-title">Application Fee Payment</p>
+
+            <div id="payAlert" class="hidden alert mb-4 text-sm py-3"></div>
+
+            <div class="bg-green-50 border border-green-200 rounded-xl p-5 mb-5">
+                <p class="font-semibold text-gray-700 mb-3">📲 Send money to:</p>
+                <div class="flex gap-6 mb-3">
+                    <div>
+                        <p class="text-pink-600 font-bold text-lg">bKash</p>
+                        <p class="font-mono font-bold text-gray-800">01XXXXXXXXX</p>
+                    </div>
+                    <div>
+                        <p class="text-orange-500 font-bold text-lg">Nagad</p>
+                        <p class="font-mono font-bold text-gray-800">01XXXXXXXXX</p>
+                    </div>
+                </div>
+                <p class="text-sm text-gray-600">Amount: <span id="payFeeDisplay" class="font-bold text-[#246b07] text-lg"></span></p>
+                <p class="text-xs text-gray-400 mt-1">Reference: Your registered email address</p>
+            </div>
+
+            <div class="space-y-4">
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Payment Method *</span></label>
+                    <div class="flex gap-4">
+                        <label class="flex items-center gap-2 cursor-pointer bg-pink-50 border border-pink-200 rounded-lg px-4 py-3">
+                            <input type="radio" name="payMethod" value="bkash" class="radio radio-sm" checked>
+                            <span class="font-bold text-pink-600">bKash</span>
+                        </label>
+                        <label class="flex items-center gap-2 cursor-pointer bg-orange-50 border border-orange-200 rounded-lg px-4 py-3">
+                            <input type="radio" name="payMethod" value="nagad" class="radio radio-sm">
+                            <span class="font-bold text-orange-500">Nagad</span>
+                        </label>
+                    </div>
+                </div>
+                <div class="form-control">
+                    <label class="label pb-1"><span class="label-text font-semibold">Transaction ID *</span></label>
+                    <input id="txnId" type="text" placeholder="e.g. 8N7A2BC3D" class="input input-bordered w-full font-mono">
+                    <label class="label pt-1"><span class="label-text-alt text-gray-400">The transaction ID from your bKash/Nagad confirmation SMS</span></label>
+                </div>
+                <button onclick="submitPaymentFinal()" class="btn bg-[#246b07] text-white w-full text-base">Complete Payment & Submit Application</button>
+            </div>
+        </div>
+    </div>
+
+</div><!-- end max-w-4xl -->
+
+<script>
+// ===== State =====
+let jobId   = null;
+let appId   = null;
+let jobFee  = 0;
+let currentStep = 1;
+
+// ===== Init: read job_id from URL =====
+window.onload = async () => {
+    const params = new URLSearchParams(window.location.search);
+    jobId = params.get('job_id');
+    if (!jobId) { showAlert('error', 'No job selected. Please go back and select a job.'); return; }
+
+    // Load job info
+    try {
+        const r = await authFetch('api/get_jobs.php');
+        const d = await r.json();
+        const job = d.jobs?.find(j => j.id == jobId);
+        if (job) {
+            document.getElementById('jobTitleDisplay').textContent = job.title;
+            document.getElementById('jobFeeDisplay').textContent   = 'Fee: ' + job.fee_formatted;
+            document.getElementById('payFeeDisplay').textContent   = job.fee_formatted;
+            jobFee = job.application_fee;
+        }
+    } catch(e) {}
+
+    // Pre-fill email & phone from session if available
+    try {
+        const r = await authFetch('api/get_dashboard.php');
+        const d = await r.json();
+        if (d.success) {
+            document.getElementById('f_email').value = d.applicant.email || '';
+            document.getElementById('f_phone').value = d.applicant.phone || '';
+            document.getElementById('f_name').value  = d.applicant.name  || '';
+        }
+    } catch(e) {}
+};
+
+// ===== Step navigation =====
+function goStep(n) {
+    document.getElementById('formStep' + currentStep).classList.add('hidden');
+    document.getElementById('formStep' + n).classList.remove('hidden');
+    // Update step bar
+    for (let i = 1; i <= 5; i++) {
+        const el = document.getElementById('step' + i);
+        el.classList.remove('active', 'done');
+        if (i < n)      el.classList.add('done');
+        else if (i === n) el.classList.add('active');
+    }
+    currentStep = n;
+    window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+// ===== Copy present to permanent address =====
+function copyAddress() {
+    if (!document.getElementById('sameAddress').checked) return;
+    ['village','district','upazilla','postcode'].forEach(f => {
+        document.getElementById('per_' + f).value = document.getElementById('pre_' + f).value;
+    });
+}
+
+// ===== Alert =====
+function showAlert(type, msg, elId='alertBox') {
+    const el = document.getElementById(elId);
+    el.className = `alert mb-5 text-sm py-3 ${type==='success'?'alert-success':'alert-error'}`;
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    if (type === 'success') setTimeout(() => el.classList.add('hidden'), 4000);
+}
+
+// ===== Step 1→2 validation =====
+function validateStep1() {
+    const required = ['f_name','f_father','f_mother','f_dob','f_gender','f_nationality','f_phone','f_email','f_dept'];
+    for (const id of required) {
+        if (!document.getElementById(id).value.trim()) {
+            showAlert('error', 'Please fill in all required (*) fields.');
+            document.getElementById(id).focus();
+            return false;
+        }
+    }
+    return true;
+}
+
+// Override goStep for step 1→2 with validation
+const _goStep = goStep;
+window.goStep = function(n) {
+    if (currentStep === 1 && n === 2 && !validateStep1()) return;
+    _goStep(n);
+};
+
+// ===== Submit Full Form (Step 3 → Step 4) =====
+async function submitFullForm() {
+    if (!document.getElementById('declaration').checked) {
+        showAlert('error', 'Please accept the declaration before continuing.');
+        return;
+    }
+
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading loading-spinner loading-sm"></span> Saving...';
+
+    const fd = new FormData();
+    fd.append('job_id', jobId);
+
+    // Basic info
+    ['name','father','mother','dob','gender','nationality','religion','marital','nid','birth_reg','passport','phone','email','dept'].forEach(f => {
+        fd.append(f, document.getElementById('f_' + f)?.value || '');
+    });
+
+    // Addresses
+    ['present_village','present_district','present_upazilla','present_postcode',
+     'permanent_village','permanent_district','permanent_upazilla','permanent_postcode'].forEach(f => {
+        const key = f.replace('present_','pre_').replace('permanent_','per_');
+        fd.append(f, document.getElementById(key)?.value || '');
+    });
+
+    // Education
+    const eduLevels = [
+        {level:'SSC', prefix:'ssc'},
+        {level:'HSC', prefix:'hsc'},
+        {level:'Graduation', prefix:'grad'},
+        {level:'Masters', prefix:'msc'},
+    ];
+    eduLevels.forEach(({level, prefix}) => {
+        fd.append(`edu[${level}][examination]`,  document.getElementById(prefix+'_exam')?.value    || '');
+        fd.append(`edu[${level}][roll]`,         document.getElementById(prefix+'_roll')?.value    || '');
+        fd.append(`edu[${level}][group_name]`,   document.getElementById(prefix+'_group')?.value   || '');
+        fd.append(`edu[${level}][board]`,        document.getElementById(prefix+'_board')?.value   || '');
+        fd.append(`edu[${level}][university]`,   document.getElementById(prefix+'_uni')?.value     || '');
+        fd.append(`edu[${level}][subject_degree]`,document.getElementById(prefix+'_subject')?.value|| '');
+        fd.append(`edu[${level}][result]`,       document.getElementById(prefix+'_result')?.value  || '');
+        fd.append(`edu[${level}][passing_year]`, document.getElementById(prefix+'_year')?.value    || '');
+        fd.append(`edu[${level}][course_duration]`,document.getElementById(prefix+'_duration')?.value||'');
+    });
+
+    try {
+        const res  = await authFetch('api/save_application.php', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.success) {
+            appId = data.application_id;
+            goStep(4);
+        } else {
+            showAlert('error', data.message);
+        }
+    } catch(e) {
+        showAlert('error', 'Server error. Please try again.');
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = 'Save & Continue →';
+}
+
+// ===== Photo preview =====
+function previewImg(input, previewId) {
+    const file = input.files[0]; if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+        const img = document.getElementById(previewId);
+        img.src = e.target.result;
+        img.classList.remove('hidden');
+    };
+    reader.readAsDataURL(file);
+}
+
+// ===== Upload photo & signature then go to payment =====
+async function uploadAndContinue() {
+    const photo = document.getElementById('photoFile').files[0];
+    const sign  = document.getElementById('signFile').files[0];
+    if (!photo || !sign) { showAlert('error', 'Please upload both photo and signature.', 'uploadAlert'); return; }
+
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading loading-spinner loading-sm"></span> Uploading...';
+
+    const fd = new FormData();
+    fd.append('photo', photo);
+    fd.append('signature', sign);
+
+    try {
+        const res  = await authFetch('api/upload.php', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.success) {
+            goStep(5);
+        } else {
+            showAlert('error', data.message, 'uploadAlert');
+        }
+    } catch(e) {
+        showAlert('error', 'Upload failed. Please try again.', 'uploadAlert');
+    }
+
+    btn.disabled = false;
+    btn.innerHTML = 'Upload & Continue →';
+}
+
+// ===== Submit Payment =====
+async function submitPaymentFinal() {
+    const method = document.querySelector('input[name="payMethod"]:checked')?.value;
+    const txnId  = document.getElementById('txnId').value.trim();
+    if (!txnId) { showAlert('error', 'Please enter the transaction ID.', 'payAlert'); return; }
+    if (!appId)  { showAlert('error', 'Application ID missing. Please restart.', 'payAlert'); return; }
+
+    const btn = event.target;
+    btn.disabled = true;
+    btn.innerHTML = '<span class="loading loading-spinner loading-sm"></span> Submitting...';
+
+    const fd = new FormData();
+    fd.append('application_id', appId);
+    fd.append('method', method);
+    fd.append('transaction_id', txnId);
+    fd.append('amount', jobFee);
+
+    try {
+        const res  = await authFetch('api/payment.php', { method: 'POST', body: fd });
+        const data = await res.json();
+        if (data.success) {
+            showAlert('success', '🎉 Application submitted successfully! Redirecting to dashboard...', 'payAlert');
+            setTimeout(() => {
+                const base = window.location.href.replace(/[^/]*$/, '');
+                window.location.href = base + 'applicant_dashboard.html';
+            }, 2000);
+        } else {
+            showAlert('error', data.message, 'payAlert');
+            btn.disabled = false;
+            btn.innerHTML = 'Complete Payment & Submit Application';
+        }
+    } catch(e) {
+        showAlert('error', 'Server error.', 'payAlert');
+        btn.disabled = false;
+        btn.innerHTML = 'Complete Payment & Submit Application';
+    }
+}
+
+// ===== Auth token helper =====
+function authFetch(url, options) {
+    options = options || {};
+    var token = localStorage.getItem('auth_token') || '';
+    if (options.body instanceof FormData && token) {
+        options.body.append('auth_token', token);
+    }
+    if (!options.method || options.method === 'GET') {
+        var sep = url.indexOf('?') >= 0 ? '&' : '?';
+        url = url + sep + 'auth_token=' + token;
+    }
+    options.credentials = 'include';
+    return fetch(url, options);
+}
+</script>
+</body>
+</html>

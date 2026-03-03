@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Dashboard - BAUET e-Recruitment</title>
+<link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.23/dist/full.min.css" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+body{font-family:'Inter',sans-serif;}
+.playfair{font-family:'Playfair Display',serif;}
+.sidebar{width:240px;min-height:100vh;background:linear-gradient(180deg,#0f2d0a,#1a4a0d);position:sticky;top:0;}
+.sidebar a{color:rgba(255,255,255,0.75);transition:all .2s;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;font-size:14px;}
+.sidebar a:hover,.sidebar a.active{color:#fff;background:rgba(255,255,255,0.12);}
+.main{flex:1;background:#f8faf7;min-height:100vh;}
+.section{display:none;}.section.active{display:block;}
+.tab-btn{cursor:pointer;padding:8px 20px;border-radius:8px;font-size:13px;font-weight:600;transition:all .2s;}
+.tab-btn.active{background:#246b07;color:#fff;}
+.tab-btn:not(.active){background:#f0f0f0;color:#555;}
+</style>
+</head>
+<body>
+<div class="flex">
+
+<!-- SIDEBAR -->
+<aside class="sidebar p-4 flex flex-col gap-1">
+    <div class="playfair text-white font-bold text-lg mb-6 mt-2 px-2 leading-tight">BAUET<br><span class="text-green-300 text-sm font-normal">Admin Panel</span></div>
+    <a href="#" class="active" onclick="showSection('overview',this)"><span>🏠</span> Dashboard</a>
+    <a href="#" onclick="showSection('jobs',this)"><span>📋</span> Job Posts</a>
+    <a href="#" onclick="showSection('applicants',this)"><span>👥</span> Applicants</a>
+    <a href="#" onclick="showSection('shortlisted',this)"><span>✅</span> Shortlisted</a>
+    <a href="#" onclick="showSection('admits',this)"><span>🎫</span> Admit Cards</a>
+    <div class="mt-auto pt-6 border-t border-white/10">
+        <a href="api/logout.php" style="color:#fca5a5"><span>🚪</span> Logout</a>
+    </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main p-8">
+    <div class="flex justify-between items-center mb-8">
+        <div>
+            <h1 class="playfair text-2xl font-bold text-gray-800" id="pageTitle">Dashboard Overview</h1>
+            <p class="text-gray-500 text-sm mt-1">Welcome, <span class="text-[#246b07] font-semibold">Admin</span></p>
+        </div>
+    </div>
+
+    <!-- OVERVIEW -->
+    <div id="sec-overview" class="section active">
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+            <div class="bg-white rounded-xl p-5 shadow-sm border-l-4 border-green-500"><p class="text-gray-400 text-xs font-semibold uppercase mb-1">Active Jobs</p><p class="text-3xl font-bold" id="ovJobs">—</p></div>
+            <div class="bg-white rounded-xl p-5 shadow-sm border-l-4 border-blue-500"><p class="text-gray-400 text-xs font-semibold uppercase mb-1">Total Applicants</p><p class="text-3xl font-bold" id="ovTotal">—</p></div>
+            <div class="bg-white rounded-xl p-5 shadow-sm border-l-4 border-yellow-500"><p class="text-gray-400 text-xs font-semibold uppercase mb-1">Shortlisted</p><p class="text-3xl font-bold" id="ovShort">—</p></div>
+            <div class="bg-white rounded-xl p-5 shadow-sm border-l-4 border-purple-500"><p class="text-gray-400 text-xs font-semibold uppercase mb-1">Pending</p><p class="text-3xl font-bold" id="ovPend">—</p></div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div class="bg-white rounded-xl p-6 shadow-sm cursor-pointer hover:shadow-md transition" onclick="showSection('jobs',null)"><div class="text-3xl mb-3">📋</div><h3 class="font-bold mb-1">Create Job Post</h3><p class="text-gray-500 text-sm">Add new job circular</p></div>
+            <div class="bg-white rounded-xl p-6 shadow-sm cursor-pointer hover:shadow-md transition" onclick="showSection('applicants',null)"><div class="text-3xl mb-3">👥</div><h3 class="font-bold mb-1">View Applicants</h3><p class="text-gray-500 text-sm">Review all applications</p></div>
+            <div class="bg-white rounded-xl p-6 shadow-sm cursor-pointer hover:shadow-md transition" onclick="showSection('admits',null)"><div class="text-3xl mb-3">🎫</div><h3 class="font-bold mb-1">Generate Admit Cards</h3><p class="text-gray-500 text-sm">For shortlisted applicants</p></div>
+        </div>
+    </div>
+
+    <!-- JOBS -->
+    <div id="sec-jobs" class="section">
+        <div class="flex gap-3 mb-6">
+            <button class="tab-btn active" onclick="switchJobTab('list',this)">📋 All Job Posts</button>
+            <button class="tab-btn" onclick="switchJobTab('create',this)">➕ Create New</button>
+        </div>
+        <div id="jobListTab">
+            <div id="jobListContainer" class="space-y-4"><div class="text-center py-10 text-gray-400">Loading...</div></div>
+        </div>
+        <div id="jobCreateTab" class="hidden">
+            <div class="bg-white rounded-xl shadow-sm p-8 max-w-2xl">
+                <h2 class="playfair text-xl font-bold mb-6">Create Job Circular</h2>
+                <div id="jobAlert" class="hidden alert mb-4 text-sm py-3"></div>
+                <div class="space-y-4">
+                    <div><label class="label pb-1"><span class="label-text font-semibold">Job Title *</span></label><input id="jTitle" type="text" class="input input-bordered w-full"></div>
+                    <div><label class="label pb-1"><span class="label-text font-semibold">Department *</span></label>
+                        <select id="jDept" class="select select-bordered w-full"><option value="">Select</option><option>CSE</option><option>EEE</option><option>Civil</option><option>Mechanical</option><option>Administration</option><option>Library</option><option>Medical</option></select>
+                    </div>
+                    <div><label class="label pb-1"><span class="label-text font-semibold">Description</span></label><textarea id="jDesc" class="textarea textarea-bordered w-full h-20"></textarea></div>
+                    <div><label class="label pb-1"><span class="label-text font-semibold">Requirements</span></label><textarea id="jReq" class="textarea textarea-bordered w-full h-16"></textarea></div>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div><label class="label pb-1"><span class="label-text font-semibold">Salary Range</span></label><input id="jSalary" type="text" placeholder="e.g. Grade 6" class="input input-bordered w-full"></div>
+                        <div><label class="label pb-1"><span class="label-text font-semibold">Application Fee (৳) *</span></label><input id="jFee" type="number" min="0" class="input input-bordered w-full"></div>
+                    </div>
+                    <div><label class="label pb-1"><span class="label-text font-semibold">Deadline *</span></label><input id="jDeadline" type="date" class="input input-bordered w-full"></div>
+                    <button onclick="createJob()" class="btn bg-[#246b07] text-white w-full">Publish Job Circular</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- APPLICANTS -->
+    <div id="sec-applicants" class="section">
+        <div class="flex flex-wrap gap-3 mb-5">
+            <input id="apSearch" type="text" placeholder="🔍 Search name/email..." class="input input-bordered bg-white text-sm w-56" oninput="debounce(loadApplicants,400)">
+            <select id="apJobFilter" class="select select-bordered bg-white text-sm" onchange="loadApplicants()"><option value="">All Jobs</option></select>
+            <select id="apStatusFilter" class="select select-bordered bg-white text-sm" onchange="loadApplicants()">
+                <option value="">All Status</option><option value="pending">Pending</option><option value="shortlisted">Shortlisted</option><option value="rejected">Rejected</option>
+            </select>
+            <button onclick="bulkAction('shortlist')" class="btn bg-[#246b07] text-white btn-sm px-4">✅ Shortlist Selected</button>
+            <button onclick="bulkAction('reject')" class="btn btn-error btn-sm text-white px-4">❌ Reject Selected</button>
+        </div>
+        <div id="apAlert" class="hidden alert mb-4 text-sm py-3"></div>
+        <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+            <table class="table w-full">
+                <thead class="bg-gray-50"><tr>
+                    <th><input type="checkbox" id="selectAll" class="checkbox checkbox-sm" onchange="toggleAll(this,'ap-check')"></th>
+                    <th>Applicant</th><th>Applied For</th><th>Payment</th><th>Status</th><th>Action</th>
+                </tr></thead>
+                <tbody id="apTableBody"><tr><td colspan="6" class="text-center py-10 text-gray-400">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SHORTLISTED -->
+    <div id="sec-shortlisted" class="section">
+        <div class="bg-white rounded-xl shadow-sm overflow-x-auto mb-6">
+            <table class="table w-full">
+                <thead class="bg-gray-50"><tr>
+                    <th><input type="checkbox" class="checkbox checkbox-sm" onchange="toggleAll(this,'sl-check')"></th>
+                    <th>Applicant</th><th>Applied For</th><th>Roll No</th><th>Admit Status</th>
+                </tr></thead>
+                <tbody id="slTableBody"><tr><td colspan="5" class="text-center py-10 text-gray-400">Loading...</td></tr></tbody>
+            </table>
+        </div>
+        <div class="bg-white rounded-xl shadow-sm p-6 max-w-lg">
+            <h3 class="font-bold mb-4">🎫 Generate Admit Cards for Selected</h3>
+            <div id="admitAlert" class="hidden alert mb-4 text-sm py-3"></div>
+            <div class="space-y-3">
+                <div><label class="label pb-1"><span class="label-text font-semibold">Exam Date</span></label><input id="examDate" type="date" class="input input-bordered w-full"></div>
+                <div><label class="label pb-1"><span class="label-text font-semibold">Exam Time</span></label><input id="examTime" type="text" placeholder="10:00 AM to 11:00 AM" class="input input-bordered w-full"></div>
+                <div><label class="label pb-1"><span class="label-text font-semibold">Exam Center</span></label><input id="examCenter" type="text" placeholder="BAUET Main Campus, Natore" class="input input-bordered w-full"></div>
+                <button onclick="generateAdmits()" class="btn bg-[#246b07] text-white w-full">Generate Admit Cards</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMITS -->
+    <div id="sec-admits" class="section">
+        <div class="bg-white rounded-xl shadow-sm overflow-x-auto">
+            <table class="table w-full">
+                <thead class="bg-gray-50"><tr><th>Roll No</th><th>Applicant</th><th>Post</th><th>Exam Date & Time</th><th>Center</th><th>Action</th></tr></thead>
+                <tbody id="admitTableBody"><tr><td colspan="6" class="text-center py-10 text-gray-400">Loading...</td></tr></tbody>
+            </table>
+        </div>
+    </div>
+</div><!-- end main -->
+</div><!-- end flex -->
+
+<!-- ===== APPLICANT DETAIL MODAL ===== -->
+<dialog id="detailModal" class="modal">
+<div class="modal-box max-w-3xl max-h-[90vh] overflow-y-auto">
+    <div class="flex justify-between items-start mb-4">
+        <h3 class="font-bold text-xl playfair">Applicant Details</h3>
+        <form method="dialog"><button class="btn btn-ghost btn-sm btn-circle">✕</button></form>
+    </div>
+
+    <!-- Applicant header -->
+    <div class="flex gap-4 mb-5 bg-green-50 rounded-xl p-4">
+        <img id="dPhoto" src="" class="w-20 h-20 rounded-xl object-cover border-2 border-green-300" onerror="this.src='https://placehold.co/80x80/e8f5e2/246b07?text=Photo'">
+        <div>
+            <h4 class="font-bold text-lg" id="dName"></h4>
+            <p class="text-gray-500 text-sm" id="dEmail"></p>
+            <p class="text-gray-500 text-sm" id="dPhone"></p>
+            <div class="flex gap-2 mt-2" id="dStatusBadges"></div>
+        </div>
+        <img id="dSign" src="" class="h-14 ml-auto border border-gray-200 rounded p-1 object-contain" onerror="this.style.display='none'" title="Signature">
+    </div>
+
+    <!-- Tabs -->
+    <div class="flex gap-2 mb-4">
+        <button class="tab-btn active text-xs" onclick="switchDetailTab('personal',this)">Personal Info</button>
+        <button class="tab-btn text-xs" onclick="switchDetailTab('address',this)">Address</button>
+        <button class="tab-btn text-xs" onclick="switchDetailTab('education',this)">Education</button>
+        <button class="tab-btn text-xs" onclick="switchDetailTab('job',this)">Application</button>
+    </div>
+
+    <!-- Personal -->
+    <div id="dtab-personal">
+        <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">Father's Name</p><p class="font-semibold" id="dFather"></p></div>
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">Mother's Name</p><p class="font-semibold" id="dMother"></p></div>
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">Date of Birth</p><p class="font-semibold" id="dDob"></p></div>
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">Gender</p><p class="font-semibold" id="dGender"></p></div>
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">Nationality</p><p class="font-semibold" id="dNationality"></p></div>
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">Religion</p><p class="font-semibold" id="dReligion"></p></div>
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">Marital Status</p><p class="font-semibold" id="dMarital"></p></div>
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">National ID</p><p class="font-semibold" id="dNid"></p></div>
+        </div>
+    </div>
+
+    <!-- Address -->
+    <div id="dtab-address" class="hidden">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+            <div><p class="font-bold text-[#246b07] mb-2">Present Address</p><div id="dAddrPresent" class="bg-gray-50 rounded-lg p-3 leading-relaxed"></div></div>
+            <div><p class="font-bold text-[#246b07] mb-2">Permanent Address</p><div id="dAddrPermanent" class="bg-gray-50 rounded-lg p-3 leading-relaxed"></div></div>
+        </div>
+    </div>
+
+    <!-- Education -->
+    <div id="dtab-education" class="hidden">
+        <div id="dEduTable" class="overflow-x-auto">
+            <table class="table table-xs w-full">
+                <thead class="bg-gray-50"><tr><th>Level</th><th>Examination</th><th>Board/University</th><th>Result</th><th>Year</th></tr></thead>
+                <tbody id="dEduBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Job/Application -->
+    <div id="dtab-job" class="hidden">
+        <div class="grid grid-cols-2 gap-3 text-sm">
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">Applied For</p><p class="font-semibold" id="dJobTitle"></p></div>
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">Department</p><p class="font-semibold" id="dJobDept"></p></div>
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">Application Status</p><p class="font-semibold" id="dAppStatus"></p></div>
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">Payment Status</p><p class="font-semibold" id="dPayStatus"></p></div>
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">Transaction ID</p><p class="font-semibold" id="dTxnId"></p></div>
+            <div class="bg-gray-50 rounded-lg p-3"><p class="text-gray-400 text-xs mb-1">Applied On</p><p class="font-semibold" id="dAppliedAt"></p></div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex gap-3 mt-6 pt-4 border-t">
+        <button id="btnShortlist" onclick="modalAction('shortlist')" class="btn bg-[#246b07] text-white btn-sm px-6">✅ Shortlist</button>
+        <button id="btnReject" onclick="modalAction('reject')" class="btn btn-error btn-sm text-white px-6">❌ Reject</button>
+        <form method="dialog" class="ml-auto"><button class="btn btn-ghost btn-sm">Close</button></form>
+    </div>
+</div>
+</dialog>
+
+<script>
+let currentAppId = null;
+
+// ===== Navigation =====
+function showSection(id, el) {
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById('sec-'+id).classList.add('active');
+    document.querySelectorAll('.sidebar a').forEach(a=>a.classList.remove('active'));
+    if(el) el.classList.add('active');
+    const titles={overview:'Dashboard Overview',jobs:'Job Posts',applicants:'Applicants',shortlisted:'Shortlisted',admits:'Admit Cards'};
+    document.getElementById('pageTitle').textContent=titles[id]||'';
+    if(id==='jobs')       loadJobList();
+    if(id==='applicants') loadApplicants();
+    if(id==='shortlisted')loadShortlisted();
+    if(id==='admits')     loadAdmits();
+    if(id==='overview')   loadOverview();
+}
+
+// ===== Debounce =====
+const _timers={};
+function debounce(fn,d){clearTimeout(_timers[fn]);_timers[fn]=setTimeout(fn,d);}
+
+// ===== Alert =====
+function showAlert(elId,type,msg){
+    const el=document.getElementById(elId);
+    el.className=`alert mb-4 text-sm py-3 ${type==='success'?'alert-success':'alert-error'}`;
+    el.textContent=msg;el.classList.remove('hidden');
+    if(type==='success')setTimeout(()=>el.classList.add('hidden'),4000);
+}
+
+// ===== Job tab switch =====
+function switchJobTab(tab,btn){
+    document.querySelectorAll('.tab-btn').forEach(b=>{if(b.closest('#sec-jobs'))b.classList.remove('active')});
+    btn.classList.add('active');
+    document.getElementById('jobListTab').classList.toggle('hidden',tab!=='list');
+    document.getElementById('jobCreateTab').classList.toggle('hidden',tab!=='create');
+    if(tab==='list')loadJobList();
+}
+
+// ===== Detail modal tabs =====
+function switchDetailTab(tab,btn){
+    ['personal','address','education','job'].forEach(t=>{
+        document.getElementById('dtab-'+t).classList.toggle('hidden',t!==tab);
+    });
+    document.querySelectorAll('#detailModal .tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+// ===== Overview =====
+async function loadOverview(){
+    try{
+        const r=await authFetch('api/get_applicants.php', { credentials: 'include' });const d=await r.json();
+        if(!d.success)return;
+        document.getElementById('ovTotal').textContent=d.stats.total;
+        document.getElementById('ovShort').textContent=d.stats.shortlisted;
+        document.getElementById('ovPend').textContent=d.stats.pending;
+        const jr=await authFetch('api/get_jobs.php', { credentials: 'include' });const jd=await jr.json();
+        document.getElementById('ovJobs').textContent=jd.total||0;
+    }catch(e){}
+}
+
+// ===== Job list =====
+async function loadJobList(){
+    try{
+        const r=await authFetch('api/get_jobs.php?limit=50', { credentials: 'include' });const d=await r.json();
+        const el=document.getElementById('jobListContainer');
+        if(!d.jobs?.length){el.innerHTML='<div class="text-center py-10 text-gray-400">No job posts yet.</div>';return;}
+        el.innerHTML=d.jobs.map(j=>`
+            <div class="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex justify-between items-center">
+                <div>
+                    <span class="badge bg-green-100 text-green-700 border-none text-xs mb-1">${j.department}</span>
+                    <h3 class="font-bold">${j.title}</h3>
+                    <p class="text-sm text-gray-500 mt-1">Fee: ${j.fee_formatted} &nbsp;|&nbsp; Deadline: ${j.deadline_formatted} ${j.is_urgent?'<span class="text-red-500 font-semibold">🔥 Urgent</span>':''}</p>
+                </div>
+                <button onclick="showSection('applicants',null)" class="btn btn-sm btn-outline border-[#246b07] text-[#246b07]">View Applicants</button>
+            </div>`).join('');
+    }catch(e){}
+}
+
+// ===== Create job =====
+async function createJob(){
+    const data={title:document.getElementById('jTitle').value.trim(),department:document.getElementById('jDept').value,
+        description:document.getElementById('jDesc').value.trim(),requirements:document.getElementById('jReq').value.trim(),
+        salary_range:document.getElementById('jSalary').value.trim(),application_fee:document.getElementById('jFee').value,
+        deadline:document.getElementById('jDeadline').value};
+    if(!data.title||!data.department||!data.deadline){showAlert('jobAlert','error','Title, department and deadline required.');return;}
+    const fd=new FormData();Object.entries(data).forEach(([k,v])=>fd.append(k,v));
+    try{
+        const r=await authFetch('api/create_job.php', { credentials: 'include',method:'POST',body:fd});const d=await r.json();
+        showAlert('jobAlert',d.success?'success':'error',d.message);
+        if(d.success){['jTitle','jDesc','jReq','jSalary','jFee','jDeadline'].forEach(id=>document.getElementById(id).value='');document.getElementById('jDept').value='';}
+    }catch(e){showAlert('jobAlert','error','Server error.');}
+}
+
+// ===== Load applicants =====
+async function loadApplicants(){
+    const search=document.getElementById('apSearch').value.trim();
+    const job=document.getElementById('apJobFilter').value;
+    const status=document.getElementById('apStatusFilter').value;
+    const params=new URLSearchParams();
+    if(search)params.append('search',search);
+    if(job)params.append('job_id',job);
+    if(status)params.append('status',status);
+    try{
+        const r=await authFetch('api/get_applicants.php?'+params);const d=await r.json();
+        if(!d.success){
+            document.getElementById('apTableBody').innerHTML=`<tr><td colspan="6" class="text-center py-10 text-red-400">${d.message}</td></tr>`;return;
+        }
+        // populate job filter
+        const jf=document.getElementById('apJobFilter');
+        if(jf.options.length<=1&&d.jobs.length){
+            d.jobs.forEach(j=>{const o=document.createElement('option');o.value=j.id;o.textContent=j.title.substring(0,30)+'...';jf.appendChild(o);});
+            if(job)jf.value=job;
+        }
+        const tb=document.getElementById('apTableBody');
+        if(!d.applicants.length){tb.innerHTML='<tr><td colspan="6" class="text-center py-10 text-gray-400">No applicants found.</td></tr>';return;}
+        tb.innerHTML=d.applicants.map(a=>`
+            <tr class="hover:bg-gray-50 cursor-pointer" onclick="openDetailModal(${a.app_id})">
+                <td onclick="event.stopPropagation()"><input type="checkbox" class="checkbox checkbox-sm ap-check" value="${a.app_id}"></td>
+                <td>
+                    <div class="flex items-center gap-2">
+                        <img src="uploads/${a.photo||''}" class="w-9 h-9 rounded-full object-cover bg-gray-100" onerror="this.src='https://placehold.co/36x36/e8f5e2/246b07?text=${a.name.charAt(0)}'">
+                        <div><div class="font-semibold text-sm">${a.name}</div><div class="text-gray-400 text-xs">${a.email}</div></div>
+                    </div>
+                </td>
+                <td><div class="text-sm">${a.job_title}</div><div class="text-xs text-gray-400">${a.department}</div></td>
+                <td>${a.payment_status
+                    ?`<span class="badge ${a.payment_status==='verified'?'badge-success':'badge-warning'} badge-sm">${a.payment_status}</span>`
+                    :'<span class="badge badge-ghost badge-sm">Unpaid</span>'}</td>
+                <td><span class="badge ${a.status==='shortlisted'?'badge-success':a.status==='rejected'?'badge-error':'badge-warning'} badge-sm">${a.status}</span></td>
+                <td onclick="event.stopPropagation()" class="flex gap-1">
+                    <button onclick="quickAction('${a.app_id}','shortlist')" class="btn btn-xs bg-green-600 text-white">✅</button>
+                    <button onclick="quickAction('${a.app_id}','reject')" class="btn btn-xs btn-error text-white">❌</button>
+                </td>
+            </tr>`).join('');
+    }catch(e){}
+}
+
+// ===== Open detail modal =====
+async function openDetailModal(appId){
+    currentAppId=appId;
+    try{
+        const r=await authFetch('api/get_applicant_detail.php?app_id='+appId);const d=await r.json();
+        if(!d.success){alert(d.message);return;}
+        const a=d.application;
+        // Header
+        document.getElementById('dPhoto').src='uploads/'+(a.photo||'');
+        document.getElementById('dSign').src='uploads/'+(a.signature||'');
+        document.getElementById('dName').textContent=a.name||'';
+        document.getElementById('dEmail').textContent=a.email||'';
+        document.getElementById('dPhone').textContent=a.phone||'';
+        document.getElementById('dStatusBadges').innerHTML=`
+            <span class="badge ${a.status==='shortlisted'?'badge-success':a.status==='rejected'?'badge-error':'badge-warning'} badge-sm">${a.status}</span>
+            ${a.payment_status?`<span class="badge ${a.payment_status==='verified'?'badge-success':'badge-warning'} badge-sm">${a.payment_status}</span>`:''}`;
+        // Personal
+        document.getElementById('dFather').textContent=a.father_name||'—';
+        document.getElementById('dMother').textContent=a.mother_name||'—';
+        document.getElementById('dDob').textContent=a.dob||'—';
+        document.getElementById('dGender').textContent=a.gender||'—';
+        document.getElementById('dNationality').textContent=a.nationality||'—';
+        document.getElementById('dReligion').textContent=a.religion||'—';
+        document.getElementById('dMarital').textContent=a.marital_status||'—';
+        document.getElementById('dNid').textContent=a.national_id||'—';
+        // Address
+        const addr=d.addresses;
+        ['present','permanent'].forEach(t=>{
+            const ad=addr[t]||{};
+            document.getElementById('dAddr'+t.charAt(0).toUpperCase()+t.slice(1)).innerHTML=
+                [ad.village_road,ad.upazilla,ad.district,ad.post_code].filter(Boolean).join('<br>')||'—';
+        });
+        // Education
+        const tb=document.getElementById('dEduBody');
+        tb.innerHTML=d.education.length?d.education.map(e=>`
+            <tr><td class="font-semibold">${e.level}</td>
+            <td>${e.examination||'—'}</td>
+            <td>${e.board||e.university||'—'}</td>
+            <td>${e.result||'—'}</td>
+            <td>${e.passing_year||'—'}</td></tr>`).join('')
+            :'<tr><td colspan="5" class="text-center text-gray-400 py-4">No education data</td></tr>';
+        // Job
+        document.getElementById('dJobTitle').textContent=a.job_title||'—';
+        document.getElementById('dJobDept').textContent=a.job_dept||'—';
+        document.getElementById('dAppStatus').textContent=a.status||'—';
+        document.getElementById('dPayStatus').textContent=a.payment_status||'Unpaid';
+        document.getElementById('dTxnId').textContent=a.transaction_id||'—';
+        document.getElementById('dAppliedAt').textContent=a.applied_at?new Date(a.applied_at).toLocaleDateString('en-BD'):'—';
+        // Reset to first tab
+        switchDetailTab('personal',document.querySelector('#detailModal .tab-btn'));
+        document.getElementById('detailModal').showModal();
+    }catch(e){alert('Failed to load details.');}
+}
+
+async function modalAction(action){
+    if(!currentAppId)return;
+    const fd=new FormData();fd.append('action',action);fd.append('app_ids[]',currentAppId);
+    try{
+        const r=await authFetch('api/shortlist.php', { credentials: 'include',method:'POST',body:fd});const d=await r.json();
+        if(d.success){document.getElementById('detailModal').close();loadApplicants();}
+        else alert(d.message);
+    }catch(e){}
+}
+
+// ===== Bulk actions =====
+function toggleAll(el,cls){document.querySelectorAll('.'+cls).forEach(c=>c.checked=el.checked);}
+function getChecked(cls){return[...document.querySelectorAll('.'+cls+':checked')].map(c=>c.value);}
+
+async function quickAction(appId,action){
+    const fd=new FormData();fd.append('action',action);fd.append('app_ids[]',appId);
+    try{
+        const r=await authFetch('api/shortlist.php', { credentials: 'include',method:'POST',body:fd});const d=await r.json();
+        showAlert('apAlert',d.success?'success':'error',d.message);
+        if(d.success)loadApplicants();
+    }catch(e){}
+}
+
+async function bulkAction(action){
+    const ids=getChecked('ap-check');
+    if(!ids.length){showAlert('apAlert','error','Please select at least one applicant.');return;}
+    const fd=new FormData();fd.append('action',action);ids.forEach(id=>fd.append('app_ids[]',id));
+    try{
+        const r=await authFetch('api/shortlist.php', { credentials: 'include',method:'POST',body:fd});const d=await r.json();
+        showAlert('apAlert',d.success?'success':'error',d.message);
+        if(d.success)loadApplicants();
+    }catch(e){}
+}
+
+// ===== Shortlisted =====
+async function loadShortlisted(){
+    try{
+        const r=await authFetch('api/get_applicants.php?status=shortlisted', { credentials: 'include' });const d=await r.json();
+        const tb=document.getElementById('slTableBody');
+        if(!d.applicants.length){tb.innerHTML='<tr><td colspan="5" class="text-center py-10 text-gray-400">No shortlisted applicants.</td></tr>';return;}
+        tb.innerHTML=d.applicants.map(a=>`
+            <tr>
+                <td><input type="checkbox" class="checkbox checkbox-sm sl-check" value="${a.app_id}"></td>
+                <td><div class="font-semibold text-sm">${a.name}</div><div class="text-xs text-gray-400">${a.email}</div></td>
+                <td class="text-sm">${a.job_title}</td>
+                <td class="font-mono text-xs text-[#246b07] font-bold">${a.roll_number||'—'}</td>
+                <td>${a.roll_number?'<span class="badge badge-success badge-sm">Generated</span>':'<span class="badge badge-ghost badge-sm">Pending</span>'}</td>
+            </tr>`).join('');
+    }catch(e){}
+}
+
+// ===== Generate admits =====
+async function generateAdmits(){
+    const ids=getChecked('sl-check');
+    const date=document.getElementById('examDate').value;
+    const time=document.getElementById('examTime').value.trim();
+    const center=document.getElementById('examCenter').value.trim();
+    if(!ids.length){showAlert('admitAlert','error','Please select applicants.');return;}
+    if(!date||!time||!center){showAlert('admitAlert','error','Fill in exam date, time and center.');return;}
+    const fd=new FormData();
+    fd.append('action','generate_admit');fd.append('exam_date',date);fd.append('exam_time',time);fd.append('exam_center',center);
+    ids.forEach(id=>fd.append('app_ids[]',id));
+    try{
+        const r=await authFetch('api/shortlist.php', { credentials: 'include',method:'POST',body:fd});const d=await r.json();
+        showAlert('admitAlert',d.success?'success':'error',d.message);
+        if(d.success){loadShortlisted();loadAdmits();}
+    }catch(e){}
+}
+
+// ===== Admit list =====
+async function loadAdmits(){
+    try{
+        const r=await authFetch('api/get_applicants.php?status=shortlisted', { credentials: 'include' });const d=await r.json();
+        const tb=document.getElementById('admitTableBody');
+        const withAdmit=d.applicants.filter(a=>a.roll_number);
+        if(!withAdmit.length){tb.innerHTML='<tr><td colspan="6" class="text-center py-10 text-gray-400">No admit cards generated yet.</td></tr>';return;}
+        tb.innerHTML=withAdmit.map(a=>`
+            <tr>
+                <td class="font-mono text-xs font-bold text-[#246b07]">${a.roll_number}</td>
+                <td><div class="font-semibold text-sm">${a.name}</div><div class="text-xs text-gray-400">${a.email}</div></td>
+                <td class="text-sm">${a.job_title}</td>
+                <td class="text-sm">${a.exam_date||'—'}<br><span class="text-xs text-gray-400">${a.exam_time||''}</span></td>
+                <td class="text-sm">${a.exam_center||'—'}</td>
+                <td><button onclick='generateAdmitPDF(${JSON.stringify(a)})' class="btn btn-xs bg-[#246b07] text-white">📄 PDF</button></td>
+            </tr>`).join('');
+    }catch(e){}
+}
+
+// ===== Generate BAUET Admit Card PDF (RU-style) =====
+async function generateAdmitPDF(a) {
+    const {jsPDF} = window.jspdf;
+    const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+    const W = 210, H = 297;
+    const green = [15, 45, 10];
+    const lightGreen = [232, 245, 226];
+
+    // ---- Get full applicant details for photo/signature ----
+    let photoBase64 = null, signBase64 = null, fullData = null;
+    try {
+        const r = await authFetch('api/get_applicant_detail.php?app_id=' + a.app_id);
+        const d = await r.json();
+        if (d.success) {
+            fullData = d.application;
+            // fetch photo as base64
+            if (d.application.photo) {
+                try {
+                    const pr = await fetch('uploads/' + d.application.photo);
+                    const blob = await pr.blob();
+                    photoBase64 = await blobToBase64(blob);
+                } catch(e) {}
+            }
+            if (d.application.signature) {
+                try {
+                    const sr = await fetch('uploads/' + d.application.signature);
+                    const blob = await sr.blob();
+                    signBase64 = await blobToBase64(blob);
+                } catch(e) {}
+            }
+        }
+    } catch(e) {}
+
+    const ap = fullData || a;
+
+    // ===== TOP HEADER (dark green bar) =====
+    doc.setFillColor(...green);
+    doc.rect(0, 0, W, 28, 'F');
+
+    // University name center
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(14);
+    doc.text('BANGLADESH ARMY UNIVERSITY OF ENGINEERING & TECHNOLOGY', W/2, 11, {align:'center'});
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Qadirabad Cantonment, Natore-6431, Bangladesh', W/2, 18, {align:'center'});
+    doc.setFontSize(9);
+    doc.text('www.bauet.ac.bd  |  recruitment@bauet.ac.bd', W/2, 24, {align:'center'});
+
+    // ===== ADMIT CARD TITLE =====
+    doc.setFillColor(...lightGreen);
+    doc.rect(0, 28, W, 10, 'F');
+    doc.setTextColor(...green);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(13);
+    doc.text('ADMIT CARD', W/2, 35, {align:'center'});
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(80, 80, 80);
+    doc.text('Recruitment Examination ' + new Date().getFullYear(), W/2, 42, {align:'center'});
+
+    // ===== ROLL NUMBER BOX (right side, like RU) =====
+    doc.setFillColor(255, 243, 0);
+    doc.roundedRect(135, 46, 60, 16, 2, 2, 'F');
+    doc.setDrawColor(...green);
+    doc.setLineWidth(0.5);
+    doc.roundedRect(135, 46, 60, 16, 2, 2, 'S');
+    doc.setTextColor(...green);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.text('ROLL NUMBER', 165, 52, {align:'center'});
+    doc.setFontSize(14);
+    doc.text(a.roll_number || '', 165, 60, {align:'center'});
+
+    // Post box (left side)
+    doc.setFillColor(...lightGreen);
+    doc.roundedRect(14, 46, 115, 16, 2, 2, 'F');
+    doc.setTextColor(80, 80, 80);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8);
+    doc.text('POST APPLIED FOR:', 17, 52);
+    doc.setTextColor(...green);
+    doc.setFontSize(10);
+    doc.text(a.job_title || '', 17, 60);
+
+    // ===== PHOTO BOX =====
+    doc.setDrawColor(...green);
+    doc.setLineWidth(0.8);
+    if (photoBase64) {
+        const ext = (ap.photo||'photo.jpg').split('.').pop().toLowerCase();
+        const fmt = ext === 'png' ? 'PNG' : 'JPEG';
+        doc.addImage(photoBase64, fmt, 158, 65, 30, 36);
+        doc.rect(158, 65, 30, 36, 'S');
+    } else {
+        doc.rect(158, 65, 30, 36, 'S');
+        doc.setTextColor(180,180,180); doc.setFontSize(8);
+        doc.text('Photo', 173, 85, {align:'center'});
+    }
+
+    // ===== CANDIDATE INFO TABLE =====
+    doc.setTextColor(0, 0, 0);
+    const fields = [
+        ["Candidate's Name",   ap.name || ''],
+        ["Father's Name",      ap.father_name || ''],
+        ["Mother's Name",      ap.mother_name || ''],
+        ["Date of Birth",      ap.dob || ''],
+        ["Gender",             ap.gender || ''],
+        ["Nationality",        ap.nationality || 'Bangladeshi'],
+        ["National ID",        ap.national_id || ''],
+        ["Phone",              ap.phone || ''],
+        ["Email",              ap.email || ''],
+    ];
+
+    let y = 70;
+    fields.forEach(([label, value]) => {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(60, 60, 60);
+        doc.text(label + ':', 16, y);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(0, 0, 0);
+        doc.text(String(value), 65, y);
+        // underline
+        doc.setDrawColor(220, 220, 220);
+        doc.setLineWidth(0.2);
+        doc.line(14, y+2, 152, y+2);
+        y += 9;
+    });
+
+    // ===== EXAM DETAILS BOX =====
+    y = Math.max(y + 5, 160);
+    doc.setFillColor(...green);
+    doc.rect(14, y, W-28, 7, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text('EXAMINATION DETAILS', W/2, y+5, {align:'center'});
+    y += 10;
+
+    doc.setFillColor(250, 250, 250);
+    doc.rect(14, y, W-28, 28, 'F');
+    doc.setDrawColor(200, 200, 200);
+    doc.rect(14, y, W-28, 28, 'S');
+
+    doc.setTextColor(60, 60, 60);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    const examY = y + 8;
+    // 3-column layout
+    doc.text('Exam Date:', 20, examY);
+    doc.setFont('helvetica', 'normal');
+    doc.text(a.exam_date || '—', 20, examY+6);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('Exam Time:', 85, examY);
+    doc.setFont('helvetica', 'normal');
+    doc.text(a.exam_time || '—', 85, examY+6);
+
+    doc.setFont('helvetica', 'bold');
+    doc.text('Exam Center:', 148, examY);
+    doc.setFont('helvetica', 'normal');
+    const centerText = doc.splitTextToSize(a.exam_center || '—', 50);
+    doc.text(centerText, 148, examY+6);
+
+    y += 35;
+
+    // ===== SIGNATURE BOX =====
+    doc.setDrawColor(100, 100, 100);
+    doc.setLineWidth(0.3);
+    doc.line(20, y + 18, 75, y + 18);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(80, 80, 80);
+    doc.text("Signature of the Candidate", 20, y + 23);
+
+    if (signBase64) {
+        const sext = (ap.signature||'sign.jpg').split('.').pop().toLowerCase();
+        const sfmt = sext === 'png' ? 'PNG' : 'JPEG';
+        doc.addImage(signBase64, sfmt, 20, y+2, 55, 14);
+    }
+
+    // Authority signature box
+    doc.line(130, y + 18, 190, y + 18);
+    doc.text("Signature of the Authority", 130, y + 23);
+
+    y += 35;
+
+    // ===== INSTRUCTIONS =====
+    doc.setFillColor(...lightGreen);
+    doc.rect(14, y, W-28, 7, 'F');
+    doc.setTextColor(...green);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9);
+    doc.text('INSTRUCTIONS / নির্দেশাবলী', W/2, y+5, {align:'center'});
+    y += 10;
+
+    const instructions = [
+        '১। অনলাইনে দত্ত প্রবেশপত্র অবশ্যই A4 সাইজের অফসেট কাগজে কালার প্রিন্ট করে আনতে হবে।',
+        '২। পরীক্ষার্থীকে অবশ্যই তার জন্য নির্ধারিত পরীক্ষা কেন্দ্রে নির্দিষ্ট কক্ষে নির্ধারিত আসনে পরীক্ষা দিতে হবে।',
+        '৩। পরীক্ষা আরম্ভ হওয়ার অন্তত ৩০ মিনিট পূর্বে পরীক্ষার্থীকে পরীক্ষা কেন্দ্রে উপস্থিত হতে হবে।',
+        '৪। পরীক্ষার সময় পরীক্ষার্থীকে প্রবেশপত্র অবশ্যই সাথে আনতে হবে। প্রবেশপত্রটি পরবর্তীতে ব্যবহারের জন্য সংরক্ষণ করতে হবে।',
+        '৫। মোবাইল ফোন বা যেকোনো ইলেকট্রনিক যন্ত্রসহ পরীক্ষার হলে প্রবেশ সম্পূর্ণভাবে নিষিদ্ধ।',
+    ];
+
+    doc.setTextColor(40, 40, 40);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    instructions.forEach((line, i) => {
+        doc.text(line, 16, y + (i * 7), {maxWidth: W - 32});
+    });
+
+    // ===== FOOTER =====
+    doc.setFillColor(...green);
+    doc.rect(0, H - 12, W, 12, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'normal');
+    doc.text('Generated by BAUET e-Recruitment System  |  www.bauet.ac.bd', W/2, H - 5, {align:'center'});
+
+    doc.save('AdmitCard_' + (a.roll_number || a.name) + '.pdf');
+}
+
+// blob to base64 helper
+function blobToBase64(blob) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+    });
+}
+
+// ===== Init =====
+loadOverview();
+
+// ===== Auth token helper =====
+function authFetch(url, options) {
+    options = options || {};
+    var token = localStorage.getItem('auth_token') || '';
+    if (options.body instanceof FormData && token) {
+        options.body.append('auth_token', token);
+    }
+    if (!options.method || options.method === 'GET') {
+        var sep = url.indexOf('?') >= 0 ? '&' : '?';
+        url = url + sep + 'auth_token=' + token;
+    }
+    options.credentials = 'include';
+    return fetch(url, options);
+}
+</script>
+</body>
+</html>
